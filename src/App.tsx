@@ -13,14 +13,14 @@ import { AnimatePresence, motion } from 'motion/react';
 
 export default function App() {
   const [view, setView] = useState<AppState>('LIST');
-  const [scripts, setScripts] = useState<Script[]>([]);
+  const [scripts, setScripts] = useState<Script[]>(() => storage.getScripts());
   const [prefs, setPrefs] = useState<Preferences>(storage.getPrefs());
   const [currentScript, setCurrentScript] = useState<Script | null>(null);
 
-  // Load scripts on mount
+  // Sync scripts to storage whenever they change
   useEffect(() => {
-    setScripts(storage.getScripts());
-  }, []);
+    storage.saveScripts(scripts);
+  }, [scripts]);
 
   const handleCreate = () => {
     setCurrentScript(null);
@@ -39,36 +39,33 @@ export default function App() {
 
   const handleDelete = (id: string) => {
     if (window.confirm('确定要删除这个文稿吗？')) {
-      const updated = scripts.filter(s => s.id !== id);
-      setScripts(updated);
-      storage.saveScripts(updated);
+      setScripts(prev => prev.filter(s => s.id !== id));
     }
   };
 
   const handleSave = (title: string, content: string) => {
-    let updated: Script[];
     const now = Date.now();
 
     if (currentScript) {
-      updated = scripts.map(s => s.id === currentScript.id ? {
+      setScripts(prev => prev.map(s => s.id === currentScript.id ? {
         ...s,
         title,
         content,
         updatedAt: now
-      } : s);
+      } : s));
     } else {
       const newScript: Script = {
-        id: crypto.randomUUID(),
+        id: typeof crypto.randomUUID === 'function' 
+          ? crypto.randomUUID() 
+          : Math.random().toString(36).substring(2, 15),
         title,
         content,
         createdAt: now,
         updatedAt: now
       };
-      updated = [newScript, ...scripts];
+      setScripts(prev => [newScript, ...prev]);
     }
 
-    setScripts(updated);
-    storage.saveScripts(updated);
     setView('LIST');
     setCurrentScript(null);
   };

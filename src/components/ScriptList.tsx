@@ -15,7 +15,7 @@ export default function ScriptList({ scripts, onSelect, onEdit, onDelete, onCrea
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <header className="flex justify-between items-center mb-12">
-        <h1 className="text-4xl font-display font-bold tracking-tight">TeleZen</h1>
+        <h1 className="text-4xl font-display font-bold tracking-tight">念念</h1>
         <button 
           onClick={onCreate}
           className="w-12 h-12 flex items-center justify-center bg-white text-black rounded-full hover:scale-105 transition-transform active:scale-95"
