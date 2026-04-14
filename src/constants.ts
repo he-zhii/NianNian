@@ -5,6 +5,7 @@ export const DEFAULT_PREFS: Preferences = {
   speed: 2,
   lineStyle: 'SOLID',
   mode: 'scroll',
+  theme: 'classic',
 };
 
 export const SPEED_MAP: Record<number, number> = {

@@ -6,6 +6,37 @@
   --font-display: "Outfit", sans-serif;
 }
 
+:root[data-theme="classic"] {
+  --color-bg: #000000;
+  --color-text: #FFFFFF;
+  --color-guideline: rgba(255, 255, 255, 0.2);
+  --color-overlay: rgba(255, 255, 255, 0.3);
+  --color-countdown: rgba(255, 255, 255, 0.5);
+  --color-topbar-bg: rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="paper"] {
+  --color-bg: #F5EFE0;
+  --color-text: #1A1A1A;
+  --color-guideline: rgba(26, 26, 26, 0.25);
+  --color-overlay: rgba(26, 26, 26, 0.3);
+  --color-countdown: rgba(26, 26, 26, 0.5);
+  --color-topbar-bg: rgba(245, 239, 224, 0.85);
+}
+
+:root[data-theme="amber"] {
+  --color-bg: #0F1923;
+  --color-text: #FFB84D;
+  --color-guideline: rgba(255, 184, 77, 0.3);
+  --color-overlay: rgba(255, 184, 77, 0.3);
+  --color-countdown: rgba(255, 184, 77, 0.5);
+  --color-topbar-bg: rgba(15, 25, 35, 0.85);
+}
+
+.theme-transition {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
 @layer base {
   body {
     @apply bg-black text-white antialiased overflow-x-hidden selection:bg-white/20;

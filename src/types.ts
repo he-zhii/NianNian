@@ -11,6 +11,7 @@ export interface Preferences {
   speed: number;
   lineStyle: 'SOLID' | 'GRADIENT' | 'DASHED';
   mode: 'scroll' | 'page';
+  theme: 'classic' | 'paper' | 'amber';
 }
 
 export type AppState = 'LIST' | 'EDITOR' | 'PROMPTER';

@@ -37,6 +37,11 @@ export const storage = {
         prefs.mode = 'scroll';
       }
       
+      // Migration: default theme if missing
+      if (!prefs.theme) {
+        prefs.theme = 'classic';
+      }
+      
       return prefs;
     } catch (error) {
       console.error('Failed to load preferences from localStorage:', error);

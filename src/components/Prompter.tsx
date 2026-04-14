@@ -47,6 +47,11 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
     }
   }, [state]);
 
+  // Apply theme to document
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', prefs.theme);
+  }, [prefs.theme]);
+
   // Paging logic
   const calculatePages = useCallback(() => {
     if (!measureRef.current || !containerRef.current) return;
@@ -210,7 +215,7 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
   };
 
   return (
-    <div className="fixed inset-0 bg-black text-white overflow-hidden flex flex-col font-sans select-none">
+    <div className="fixed inset-0 bg-[var(--color-bg)] text-[var(--color-text)] overflow-hidden flex flex-col font-sans select-none theme-transition">
       {/* Hidden Measure Div */}
       <div 
         ref={measureRef}
@@ -236,20 +241,20 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
             initial={{ y: -100 }}
             animate={{ y: 0 }}
             exit={{ y: -100 }}
-            className="absolute top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-white/5 px-4 py-6"
+            className="absolute top-0 left-0 right-0 z-50 bg-[var(--color-topbar-bg)] backdrop-blur-md border-b border-white/5 px-4 py-6 theme-transition"
           >
             <div className="max-w-4xl mx-auto flex flex-col gap-6">
               <div className="flex justify-between items-center">
-                <button onClick={onExit} className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors">
+                <button onClick={onExit} className="flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
                   <ArrowLeft size={20} />
                   <span>退出</span>
                 </button>
                 
                 {state === 'PAGING' && (
-                  <div className="text-zinc-400 font-bold tracking-widest">
+                  <div className="opacity-60 font-bold tracking-widest">
                     {currentPage + 1} / {pages.length}
                     {currentPage === pages.length - 1 && pages.length > 0 && (
-                      <span className="ml-2 text-green-500">已读完 ✓</span>
+                      <span className="ml-2 text-green-600 dark:text-green-400">已读完 ✓</span>
                     )}
                   </div>
                 )}
@@ -257,7 +262,7 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
                 <div className="flex items-center gap-4">
                   <button 
                     onClick={() => setShowSettings(!showSettings)}
-                    className={`p-2 rounded-full transition-colors ${showSettings ? 'bg-white text-black' : 'text-zinc-400 hover:bg-white/10'}`}
+                    className={`p-2 rounded-full transition-all ${showSettings ? 'bg-[var(--color-text)] text-[var(--color-bg)]' : 'opacity-60 hover:bg-[var(--color-text)]/10'}`}
                   >
                     <Settings2 size={20} />
                   </button>
@@ -269,25 +274,53 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div className="space-y-3">
                       <div className="flex justify-between text-xs uppercase tracking-widest text-zinc-500 font-bold">
+                        <span>主题</span>
+                      </div>
+                      <div className="flex gap-3">
+                        {[
+                          { id: 'classic', name: '经典', bg: '#000000', text: '#FFFFFF' },
+                          { id: 'paper', name: '纸感', bg: '#F5EFE0', text: '#1A1A1A' },
+                          { id: 'amber', name: '仪表盘', bg: '#0F1923', text: '#FFB84D' },
+                        ].map((t) => (
+                          <button
+                            key={t.id}
+                            onClick={() => onUpdatePrefs({ ...prefs, theme: t.id as any })}
+                            className={`flex flex-col items-center gap-1.5 group`}
+                          >
+                            <div 
+                              className={`w-8 h-8 rounded-full border-2 transition-all ${
+                                prefs.theme === t.id ? 'border-white scale-110' : 'border-white/10 group-hover:border-white/30'
+                              }`}
+                              style={{ backgroundColor: t.bg }}
+                            />
+                            <span className={`text-[10px] font-bold ${prefs.theme === t.id ? 'text-white' : 'text-zinc-500'}`}>
+                              {t.name}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex justify-between text-xs uppercase tracking-widest opacity-50 font-bold">
                         <span>模式</span>
                       </div>
-                      <div className="flex bg-zinc-900 p-1 rounded-xl border border-white/5">
+                      <div className="flex bg-[var(--color-text)]/5 p-1 rounded-xl border border-[var(--color-text)]/10">
                         <button 
                           onClick={() => onUpdatePrefs({ ...prefs, mode: 'scroll' })}
-                          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${prefs.mode === 'scroll' ? 'bg-white text-black shadow-lg' : 'text-zinc-500'}`}
+                          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${prefs.mode === 'scroll' ? 'bg-[var(--color-text)] text-[var(--color-bg)] shadow-lg' : 'opacity-40'}`}
                         >
                           滚动模式
                         </button>
                         <button 
                           onClick={() => onUpdatePrefs({ ...prefs, mode: 'page' })}
-                          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${prefs.mode === 'page' ? 'bg-white text-black shadow-lg' : 'text-zinc-500'}`}
+                          className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${prefs.mode === 'page' ? 'bg-[var(--color-text)] text-[var(--color-bg)] shadow-lg' : 'opacity-40'}`}
                         >
                           翻页模式
                         </button>
                       </div>
                     </div>
                     <div className="space-y-3">
-                      <div className="flex justify-between text-xs uppercase tracking-widest text-zinc-500 font-bold">
+                      <div className="flex justify-between text-xs uppercase tracking-widest opacity-50 font-bold">
                         <span>字号</span>
                         <span>{prefs.fontSize}px</span>
                       </div>
@@ -295,7 +328,7 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
                         type="range" min="24" max="120" step="2"
                         value={prefs.fontSize}
                         onChange={(e) => onUpdatePrefs({ ...prefs, fontSize: parseInt(e.target.value) })}
-                        className="w-full h-1.5 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-white"
+                        className="w-full h-1.5 bg-[var(--color-text)]/10 rounded-lg appearance-none cursor-pointer accent-[var(--color-text)]"
                       />
                     </div>
                   </div>
@@ -303,7 +336,7 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {prefs.mode === 'scroll' && (
                       <div className="space-y-3">
-                        <div className="flex justify-between text-xs uppercase tracking-widest text-zinc-500 font-bold">
+                        <div className="flex justify-between text-xs uppercase tracking-widest opacity-50 font-bold">
                           <span>速度</span>
                           <span>{prefs.speed === 1 ? '慢' : prefs.speed === 2 ? '中' : '快'}</span>
                         </div>
@@ -314,8 +347,8 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
                               onClick={() => onUpdatePrefs({ ...prefs, speed: s })}
                               className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-all ${
                                 prefs.speed === s 
-                                  ? 'bg-white text-black border-white' 
-                                  : 'bg-zinc-900 text-zinc-500 border-white/5 hover:border-white/20'
+                                  ? 'bg-[var(--color-text)] text-[var(--color-bg)] border-[var(--color-text)]' 
+                                  : 'bg-[var(--color-text)]/5 opacity-40 border-[var(--color-text)]/10 hover:border-[var(--color-text)]/30'
                               }`}
                             >
                               {s === 1 ? '慢' : s === 2 ? '中' : '快'}
@@ -325,7 +358,7 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
                       </div>
                     )}
                     <div className="space-y-3">
-                      <div className="text-xs uppercase tracking-widest text-zinc-500 font-bold">参考线样式</div>
+                      <div className="text-xs uppercase tracking-widest opacity-50 font-bold">参考线样式</div>
                       <div className="flex gap-2">
                         {(['SOLID', 'GRADIENT', 'DASHED'] as const).map((style) => (
                           <button
@@ -333,8 +366,8 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
                             onClick={() => onUpdatePrefs({ ...prefs, lineStyle: style })}
                             className={`flex-1 py-2 px-4 rounded-lg text-xs font-bold transition-colors border ${
                               prefs.lineStyle === style 
-                                ? 'bg-white text-black border-white' 
-                                : 'bg-zinc-900 text-zinc-400 border-white/10 hover:border-white/30'
+                                ? 'bg-[var(--color-text)] text-[var(--color-bg)] border-[var(--color-text)]' 
+                                : 'bg-[var(--color-text)]/5 opacity-40 border-[var(--color-text)]/10 hover:border-[var(--color-text)]/30'
                             }`}
                           >
                             {style === 'SOLID' && '经典'}
@@ -388,13 +421,13 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
       {prefs.mode === 'scroll' && (
         <div className="absolute top-1/3 left-0 right-0 pointer-events-none z-10 flex items-center">
           {prefs.lineStyle === 'SOLID' && (
-            <div className="w-full h-0.5 bg-white shadow-[0_0_10px_rgba(255,255,255,0.5)]" />
+            <div className="w-full h-0.5 bg-[var(--color-guideline)] shadow-[0_0_10px_var(--color-guideline)]" />
           )}
           {prefs.lineStyle === 'GRADIENT' && (
-            <div className="w-full h-1 bg-gradient-to-r from-transparent via-white to-transparent" />
+            <div className="w-full h-1 bg-gradient-to-r from-transparent via-[var(--color-guideline)] to-transparent" />
           )}
           {prefs.lineStyle === 'DASHED' && (
-            <div className="w-full h-0.5 border-t-2 border-dashed border-white" />
+            <div className="w-full h-0.5 border-t-2 border-dashed border-[var(--color-guideline)]" />
           )}
         </div>
       )}
@@ -406,9 +439,9 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none"
+            className="absolute inset-0 flex items-center justify-center bg-[var(--color-bg)]/20 pointer-events-none"
           >
-            <div className="flex flex-col items-center gap-4 bg-black/40 backdrop-blur-sm p-12 rounded-full border border-white/10">
+            <div className="flex flex-col items-center gap-4 bg-[var(--color-overlay)] backdrop-blur-sm p-12 rounded-full border border-white/10">
               <Play size={64} fill="currentColor" />
               <span className="text-sm font-bold uppercase tracking-[0.2em]">点击开始</span>
             </div>
@@ -423,7 +456,7 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
             exit={{ scale: 0.5, opacity: 0 }}
             className="absolute inset-0 flex items-center justify-center pointer-events-none z-50"
           >
-            <span className="text-[30vw] font-display font-black text-white/80">{countdown}</span>
+            <span className="text-[30vw] font-display font-black text-[var(--color-countdown)]">{countdown}</span>
           </motion.div>
         )}
 
@@ -432,14 +465,14 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 flex items-center justify-center bg-black/40 pointer-events-none z-40"
+            className="absolute inset-0 flex items-center justify-center bg-[var(--color-bg)]/40 pointer-events-none z-40"
           >
             <div className="flex flex-col items-center gap-4">
               <Pause size={80} fill="currentColor" />
               <span className="text-sm font-bold uppercase tracking-[0.2em]">已暂停</span>
               <button 
                 onClick={(e) => { e.stopPropagation(); handleDoubleClick(); }}
-                className="mt-8 flex items-center gap-2 px-6 py-3 bg-white/10 hover:bg-white/20 rounded-full transition-colors pointer-events-auto"
+                className="mt-8 flex items-center gap-2 px-6 py-3 bg-[var(--color-overlay)] hover:bg-[var(--color-overlay)]/80 rounded-full transition-colors pointer-events-auto"
               >
                 <RotateCcw size={20} />
                 <span>重置</span>
