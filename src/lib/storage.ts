@@ -23,7 +23,21 @@ export const storage = {
   getPrefs: (): Preferences => {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.PREFS);
-      return data ? JSON.parse(data) : DEFAULT_PREFS;
+      if (!data) return DEFAULT_PREFS;
+      
+      const prefs = JSON.parse(data);
+      
+      // Migration: speed > 3 becomes 3
+      if (prefs.speed > 3) {
+        prefs.speed = 3;
+      }
+      
+      // Migration: default mode if missing
+      if (!prefs.mode) {
+        prefs.mode = 'scroll';
+      }
+      
+      return prefs;
     } catch (error) {
       console.error('Failed to load preferences from localStorage:', error);
       return DEFAULT_PREFS;

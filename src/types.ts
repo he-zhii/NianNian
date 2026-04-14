@@ -10,6 +10,7 @@ export interface Preferences {
   fontSize: number;
   speed: number;
   lineStyle: 'SOLID' | 'GRADIENT' | 'DASHED';
+  mode: 'scroll' | 'page';
 }
 
 export type AppState = 'LIST' | 'EDITOR' | 'PROMPTER';
