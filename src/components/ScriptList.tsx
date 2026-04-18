@@ -1,27 +1,50 @@
 import React from 'react';
-import { Plus, Edit2, Trash2, FileText } from 'lucide-react';
-import { Script } from '../types';
+import { Plus, Edit2, Trash2, FileText, LogOut, Settings } from 'lucide-react';
+import { Script, User } from '../types';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface ScriptListProps {
   scripts: Script[];
+  currentUser?: User | null;
   onSelect: (script: Script) => void;
   onEdit: (script: Script) => void;
   onDelete: (id: string) => void;
   onCreate: () => void;
+  onLogout: () => void;
+  onAdminPanel?: () => void;
 }
 
-export default function ScriptList({ scripts, onSelect, onEdit, onDelete, onCreate }: ScriptListProps) {
+export default function ScriptList({ scripts, currentUser, onSelect, onEdit, onDelete, onCreate, onLogout, onAdminPanel }: ScriptListProps) {
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       <header className="flex justify-between items-center mb-12">
         <h1 className="text-4xl font-display font-bold tracking-tight">念念</h1>
-        <button 
-          onClick={onCreate}
-          className="w-12 h-12 flex items-center justify-center bg-white text-black rounded-full hover:scale-105 transition-transform active:scale-95"
-        >
-          <Plus size={24} />
-        </button>
+        <div className="flex items-center gap-4">
+          <div className="text-zinc-400 mr-2 flex items-center">
+            {currentUser?.name ? `当前：${currentUser.name}` : `编号：${currentUser?.id || ''}`}
+          </div>
+          {currentUser?.role === 'admin' && onAdminPanel && (
+            <button 
+              onClick={onAdminPanel}
+              className="px-3 py-2 text-sm text-zinc-300 hover:text-white bg-zinc-800 hover:bg-zinc-700 rounded-full transition-colors flex items-center gap-2"
+            >
+              <Settings size={16} />
+              控制台
+            </button>
+          )}
+          <button 
+            onClick={onCreate}
+            className="w-12 h-12 flex items-center justify-center bg-white text-black rounded-full hover:scale-105 transition-transform active:scale-95"
+          >
+            <Plus size={24} />
+          </button>
+          <button 
+            onClick={onLogout}
+            className="p-3 text-zinc-400 hover:text-white bg-zinc-800/50 hover:bg-zinc-800 rounded-full transition-colors"
+          >
+            <LogOut size={24} />
+          </button>
+        </div>
       </header>
 
       {scripts.length === 0 ? (

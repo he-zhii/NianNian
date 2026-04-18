@@ -1,7 +1,14 @@
+export interface User {
+  id: string;
+  name?: string;
+  role: 'admin' | 'coach';
+}
+
 export interface Script {
   id: string;
   title: string;
   content: string;
+  owner_id?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -14,4 +21,4 @@ export interface Preferences {
   theme: 'classic' | 'paper' | 'amber';
 }
 
-export type AppState = 'LIST' | 'EDITOR' | 'PROMPTER';
+export type AppState = 'LOGIN' | 'ADMIN' | 'LIST' | 'EDITOR' | 'PROMPTER';

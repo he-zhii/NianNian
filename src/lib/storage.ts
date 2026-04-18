@@ -1,59 +1,142 @@
-import { Script, Preferences } from '../types';
-import { STORAGE_KEYS, DEFAULT_PREFS } from '../constants';
+import { Script, Preferences, User } from '../types';
+import { DEFAULT_PREFS } from '../constants';
+
+const getToken = () => localStorage.getItem('token');
 
 export const storage = {
-  getScripts: (): Script[] => {
+  login: async (id: string): Promise<User> => {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    if (!res.ok) throw new Error('Login failed');
+    const data = await res.json();
+    localStorage.setItem('token', data.token);
+    return data.user;
+  },
+
+  logout: () => {
+    localStorage.removeItem('token');
+  },
+
+  getScripts: async (): Promise<Script[]> => {
+    const token = getToken();
+    if (!token) return [];
+    
     try {
-      const data = localStorage.getItem(STORAGE_KEYS.SCRIPTS);
-      return data ? JSON.parse(data) : [];
-    } catch (error) {
-      console.error('Failed to load scripts from localStorage:', error);
+      const res = await fetch('/api/scripts', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return [];
+      return await res.json();
+    } catch (err) {
+      console.error(err);
       return [];
     }
   },
 
-  saveScripts: (scripts: Script[]) => {
+  saveScript: async (script: Script): Promise<Script | null> => {
+    const token = getToken();
+    if (!token) return null;
+    
     try {
-      localStorage.setItem(STORAGE_KEYS.SCRIPTS, JSON.stringify(scripts));
-    } catch (error) {
-      console.error('Failed to save scripts to localStorage:', error);
+      const res = await fetch(`/api/scripts/${script.id}`, {
+        method: 'PUT',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(script)
+      });
+      if (res.ok) return script;
+      
+      if (res.status === 404) {
+        const createRes = await fetch('/api/scripts', {
+          method: 'POST',
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(script)
+        });
+        if (createRes.ok) return script;
+      }
+      return null;
+    } catch (err) {
+      console.error(err);
+      return null;
     }
   },
 
-  getPrefs: (): Preferences => {
+  deleteScript: async (id: string): Promise<boolean> => {
+    const token = getToken();
+    if (!token) return false;
+    
     try {
-      const data = localStorage.getItem(STORAGE_KEYS.PREFS);
+      const res = await fetch(`/api/scripts/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      return res.ok;
+    } catch (err) {
+      console.error(err);
+      return false;
+    }
+  },
+
+  getPrefs: async (): Promise<Preferences> => {
+    const token = getToken();
+    if (!token) return DEFAULT_PREFS;
+    
+    try {
+      const res = await fetch('/api/preferences', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return DEFAULT_PREFS;
+      const data = await res.json();
       if (!data) return DEFAULT_PREFS;
       
-      const prefs = JSON.parse(data);
-      
-      // Migration: speed > 3 becomes 3
-      if (prefs.speed > 3) {
-        prefs.speed = 3;
-      }
-      
-      // Migration: default mode if missing
-      if (!prefs.mode) {
-        prefs.mode = 'scroll';
-      }
-      
-      // Migration: default theme if missing
-      if (!prefs.theme) {
-        prefs.theme = 'classic';
-      }
-      
+      const prefs = { ...DEFAULT_PREFS, ...data };
+      if (prefs.speed > 3) prefs.speed = 3;
       return prefs;
     } catch (error) {
-      console.error('Failed to load preferences from localStorage:', error);
+      console.error(error);
       return DEFAULT_PREFS;
     }
   },
 
-  savePrefs: (prefs: Preferences) => {
+  savePrefs: async (prefs: Preferences) => {
+    const token = getToken();
+    if (!token) return;
+    
     try {
-      localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(prefs));
+      await fetch('/api/preferences', {
+        method: 'POST',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(prefs)
+      });
     } catch (error) {
-      console.error('Failed to save preferences to localStorage:', error);
+      console.error(error);
     }
   },
+
+  getUsers: async (): Promise<User[]> => {
+    const token = getToken();
+    if (!token) return [];
+    
+    try {
+      const res = await fetch('/api/users', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return [];
+      return await res.json();
+    } catch (err) {
+      console.error(err);
+      return [];
+    }
+  }
 };
