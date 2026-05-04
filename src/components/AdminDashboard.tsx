@@ -9,9 +9,10 @@ interface AdminProps {
   onEdit: (script: Script) => void;
   onCreate: (ownerId: string) => void;
   onDelete: (id: string) => void;
+  onStartPrompter: (script: Script) => void;
 }
 
-export default function AdminDashboard({ scripts, onLogout, onEdit, onCreate, onDelete }: AdminProps) {
+export default function AdminDashboard({ scripts, onLogout, onEdit, onCreate, onDelete, onStartPrompter }: AdminProps) {
   const [users, setUsers] = useState<User[]>([]);
   const [filterUserId, setFilterUserId] = useState<string>('ALL');
 
@@ -75,31 +76,36 @@ export default function AdminDashboard({ scripts, onLogout, onEdit, onCreate, on
 
       <div className="space-y-4">
         {filteredScripts.map(script => (
-          <div key={script.id} className="group relative flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-zinc-900/50 hover:bg-zinc-800/50 transition-colors border border-zinc-800/50 hover:border-zinc-700">
-            <div className="flex-1 min-w-0 pr-16 sm:pr-24">
-              <div className="flex items-center gap-3 mb-1">
-                <h3 className="font-medium text-lg truncate">{script.title || '无标题文稿'}</h3>
-                <span className="px-2 py-0.5 text-xs bg-zinc-800 text-zinc-300 rounded-full border border-zinc-700 whitespace-nowrap">
+          <div
+            key={script.id}
+            onClick={() => onStartPrompter(script)}
+            className="group relative bg-zinc-900/50 border border-white/5 rounded-2xl p-6 hover:bg-zinc-900 transition-colors cursor-pointer overflow-hidden"
+          >
+            <div className="flex justify-between items-start mb-2">
+              <h3 className="text-xl font-semibold truncate pr-20">{script.title || '无标题文稿'}</h3>
+              <div className="flex gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="px-2 py-0.5 text-xs bg-zinc-800 text-zinc-300 rounded-full border border-zinc-700 self-center">
                   {getUserName(script.owner_id)}
                 </span>
-              </div>
-              <p className="text-sm text-zinc-500 truncate">
-                {script.content || '空内容'}
-              </p>
-            </div>
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-               <button
-                  onClick={() => onEdit(script)}
-                  className="p-2 text-zinc-400 hover:text-white bg-zinc-800 rounded-xl transition-colors"
+                <button
+                  onClick={(e) => { e.stopPropagation(); onEdit(script); }}
+                  className="p-3 bg-white/5 md:bg-transparent hover:bg-white/10 rounded-xl transition-colors"
                 >
-                  <Edit2 className="w-4 h-4" />
+                  <Edit2 size={20} className="text-zinc-400" />
                 </button>
                 <button
-                  onClick={() => onDelete(script.id)}
-                  className="p-2 text-zinc-400 hover:text-red-400 bg-zinc-800 rounded-xl transition-colors"
+                  onClick={(e) => { e.stopPropagation(); onDelete(script.id); }}
+                  className="p-3 bg-red-500/5 md:bg-transparent hover:bg-red-500/10 rounded-xl transition-colors"
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 size={20} className="text-red-400" />
                 </button>
+              </div>
+            </div>
+            <p className="text-zinc-500 line-clamp-2 text-sm leading-relaxed">
+              {script.content || '空内容'}
+            </p>
+            <div className="mt-4 text-[10px] uppercase tracking-widest text-zinc-600 font-medium">
+              {new Date(script.updatedAt).toLocaleDateString()}
             </div>
           </div>
         ))}

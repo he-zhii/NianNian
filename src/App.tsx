@@ -188,6 +188,7 @@ export default function App() {
               onEdit={handleEdit} 
               onCreate={handleCreate} 
               onDelete={handleDelete} 
+              onStartPrompter={handleSelect}
             />
           </motion.div>
         )}

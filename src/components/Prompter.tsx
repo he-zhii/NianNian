@@ -17,7 +17,7 @@ export default function Prompter({ script, prefs, onUpdatePrefs, onExit }: Promp
   const [state, setState] = useState<PrompterState>('READY');
   const [countdown, setCountdown] = useState(3);
   const [scrollPos, setScrollPos] = useState(0);
-  const [showSettings, setShowSettings] = useState(true);
+  const [showSettings, setShowSettings] = useState(false);
   
   // Paging state
   const [currentPage, setCurrentPage] = useState(0);
